@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PawCare — Pet Grooming & Vet Appointment Booking</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root{--ink:#2d1b4e;--vio:#7c3aed;--pink:#ec4899;--bg:#f5f0ff;--mut:#6d6390;--ok:#059669;--line:#e7ddfb}
+body{background:linear-gradient(160deg,#ede9fe,#fce7f3);min-height:100vh;display:grid;place-items:center;padding:28px 14px;color:var(--ink)}
+.stage{display:flex;gap:44px;align-items:center;flex-wrap:wrap;justify-content:center}
+.intro{max-width:380px}.intro h1{font-size:46px;letter-spacing:-.03em;line-height:1.05}.intro h1 span{color:var(--vio)}
+.intro p{color:#574b7d;line-height:1.7;margin:16px 0}.intro li{margin:10px 0;color:#43356b;font-weight:650;list-style:none}.intro li:before{content:"🐾 "}
+.phone{width:390px;max-width:94vw;height:800px;max-height:92vh;background:#fff;border-radius:44px;border:10px solid #1f1638;overflow:hidden;position:relative;box-shadow:0 30px 70px #4c1d9555;display:flex;flex-direction:column}
+.screen{display:none;flex:1;overflow-y:auto;padding:26px 22px 110px}.screen.show{display:block}
+.status{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#8b7fb8;margin-bottom:18px}
+.logo{font-size:28px;font-weight:900}.logo span{color:var(--pink)}
+.heroArt{font-size:110px;text-align:center;margin:26px 0 8px}
+h2{font-size:27px;letter-spacing:-.02em;line-height:1.2;margin:10px 0}.sub{color:var(--mut);line-height:1.6;font-size:14.5px}
+.btn{width:100%;background:linear-gradient(135deg,var(--vio),var(--pink));color:#fff;border:0;padding:16px;border-radius:16px;font-weight:850;font-size:16px;cursor:pointer;margin-top:16px}
+.btn:disabled{opacity:.45;cursor:not-allowed}.ghost{width:100%;background:#f5f0ff;color:var(--vio);border:1.5px solid var(--line);padding:14px;border-radius:16px;font-weight:800;cursor:pointer;margin-top:10px}
+label{font-weight:750;font-size:13.5px;display:block;margin:18px 0 7px}
+input,select{width:100%;padding:14px;border:1.5px solid #ddd2f5;border-radius:14px;font:inherit}
+input:focus,select:focus{outline:2px solid #c4b5fd;border-color:var(--vio)}
+.err{color:#dc2626;font-size:12.5px;margin-top:5px;display:none}
+.otp{display:flex;gap:10px}.otp input{text-align:center;font-size:22px;font-weight:900;padding:12px 0}
+.top{display:flex;justify-content:space-between;align-items:center}.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ddd6fe,#fbcfe8);display:grid;place-items:center;font-size:22px}
+.search{margin:18px 0;background:#f7f4ff;border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;color:#8b7fb8}
+.petCard{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff;border-radius:22px;padding:18px;margin-bottom:20px}
+.petCard .face{font-size:46px;background:#ffffff33;border-radius:50%;width:66px;height:66px;display:grid;place-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px}.chip{white-space:nowrap;border:1.5px solid var(--line);background:#fff;padding:9px 15px;border-radius:999px;font-weight:750;cursor:pointer;color:#574b7d}
+.chip.on{background:var(--vio);color:#fff;border-color:var(--vio)}
+.card{border:1.5px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;background:#fff;cursor:pointer;transition:.15s}
+.card:hover{border-color:#c4b5fd}.card.sel{border-color:var(--vio);background:#faf7ff;box-shadow:0 8px 20px #7c3aed1f}
+.row{display:flex;gap:13px;align-items:center}.thumb{width:56px;height:56px;border-radius:16px;background:#f5f0ff;display:grid;place-items:center;font-size:30px;flex:none}
+.card b{font-size:15.5px}.meta{color:var(--mut);font-size:13px;line-height:1.5}.price{margin-left:auto;font-weight:900;color:var(--vio);white-space:nowrap}
+.tag{display:inline-block;background:#ecfdf5;color:#047857;font-size:11px;font-weight:850;padding:3px 9px;border-radius:999px;margin-top:5px}
+.progress{display:flex;gap:6px;margin:14px 0 20px}.progress i{flex:1;height:6px;border-radius:99px;background:#e7ddfb}.progress i.on{background:linear-gradient(90deg,var(--vio),var(--pink))}
+.back{background:#f5f0ff;border:0;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}
+.day{border:1.5px solid var(--line);background:#fff;border-radius:15px;padding:11px 4px;text-align:center;cursor:pointer;font-weight:750;font-size:13px}
+.day small{display:block;color:var(--mut);font-weight:650}.day.on{background:var(--vio);color:#fff;border-color:var(--vio)}.day.on small{color:#ddd6fe}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.slot{border:1.5px solid var(--line);background:#fff;border-radius:13px;padding:11px 2px;font-weight:750;cursor:pointer;font-size:13.5px}
+.slot.on{background:var(--pink);color:#fff;border-color:var(--pink)}.slot:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.summary{background:#faf7ff;border:1.5px dashed #c4b5fd;border-radius:20px;padding:18px;line-height:1.9;font-size:14.5px}
+.summary b{float:right}.total{border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font-size:17px}
+.bigCheck{width:96px;height:96px;border-radius:50%;background:#ecfdf5;color:var(--ok);display:grid;place-items:center;font-size:48px;margin:34px auto 18px}
+.tabbar{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:12px 8px 20px}
+.tabbar button{background:none;border:0;font-size:21px;cursor:pointer;color:#a79ac9}.tabbar button small{display:block;font-size:10.5px;font-weight:800;margin-top:2px}
+.tabbar button.on{color:var(--vio)}
+.toast{position:absolute;bottom:96px;left:50%;transform:translate(-50%,20px);background:#2d1b4e;color:#fff;padding:12px 18px;border-radius:999px;font-weight:750;font-size:13.5px;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){.intro{display:none}}
+</style></head><body>
+<div class="stage">
+<div class="intro"><h1>Paw<span>Care</span> 🐾</h1>
+<p>Pet grooming &amp; vet appointment booking app — UI prototype for Future Interns Task 2.</p>
+<ul><li>Onboarding + OTP login (demo OTP: 1234)</li><li>Service &amp; specialist selection</li><li>Date / time slot booking</li><li>Confirmation + My Bookings</li></ul>
+<p>Use the phone on the right — every button works.</p></div>
+
+<div class="phone" id="phone">
+<!-- ONBOARDING -->
+<section class="screen show" id="s-welcome"><div class="status"><span>9:41</span><span>5G ▰▰▰</span></div>
+<div class="logo">Paw<span>Care</span></div><div class="heroArt">🐶</div>
+<h2 style="text-align:center">Happy pets,<br>booked in minutes</h2>
+<p class="sub" style="text-align:center">Grooming, vet visits and spa days for your furry family — trusted specialists near you.</p>
+<button class="btn" onclick="show('s-login')">Get Started →</button>
+<button class="ghost" onclick="show('s-home')">Browse as Guest</button></section>
+
+<!-- LOGIN -->
+<section class="screen" id="s-login"><div class="status"><span>9:41</span><span>5G ▰▰▰</span></div>
+<button class="back" onclick="show('s-welcome')">←</button>
+<h2>Welcome back 👋</h2><p class="sub">Enter your mobile number and we will send a one-time code.</p>
+<label>Mobile number</label><input id="phoneIn" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number">
+<div class="err" id="e-phone">Enter a valid 10-digit mobile number.</div>
+<button class="btn" onclick="sendOtp()">Send OTP</button>
+<p class="sub" style="text-align:center;margin-top:16px;font-size:12.5px">Demo prototype — use any 10-digit number, OTP is <b>1234</b>.</p></section>
+
+<!-- OTP -->
+<section class="screen" id="s-otp"><div class="status"><span>9:41</span><span>5G ▰▰▰</span></div>
+<button class="back" onclick="show('s-login')">←</button>
+<h2>Enter OTP 🔐</h2><p class="sub" id="otpHint">Code sent to your number.</p>
+<label>4-digit code</label><div class="otp"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"><input maxlength="1" inputmode="numeric"></div>
+<div class="err" id="e-otp">Wrong code. Hint: demo OTP is 1234.</div>
+<button class="btn" onclick="verify()">Verify & Continue</button>
+<button class="ghost" onclick="toast('New OTP sent (demo: 1234)')">Resend OTP</button></section>
+
+<!-- HOME -->
+<section class="screen" id="s-home"><div class="status"><span>9:41</span><span>5G ▰▰▰</span></div>
+<div class="top"><div><p class="sub">Good morning,</p><h2 style="margin:2px 0">Anitha & Bruno 🐾</h2></div><div class="avatar">👩</div></div>
+<div class="search">🔍 Search grooming, vet, spa…</div>
+<div class="petCard"><div class="face">🐕</div><div><b>Bruno</b><p style="opacity:.9;font-size:13.5px">Golden Retriever · 3 yrs · 28 kg</p><p style="font-size:12.5px;opacity:.85">Next vaccine due: 12 Jan</p></div></div>
+<h3 style="margin-bottom:12px">What does Bruno need?</h3>
+<div class="chips" id="catChips">
+<button class="chip on" onclick="filterCat(this,'all')">All</button>
+<button class="chip" onclick="filterCat(this,'grooming')">✂️ Grooming</button>
+<button class="chip" onclick="filterCat(this,'vet')">🩺 Vet</button>
+<button class="chip" onclick="filterCat(this,'spa')">🛁 Spa & Bath</button></div>
+<div id="services"></div></section>
+
+<!-- SPECIALIST -->
+<section class="screen" id="s-specialist"><div class="status"><span>9:41</span><span>5G ▰▰▰</span></div>
+<button class="back" onclick="show('s-home')">←</button>
+<div class="progress"><i class="on"></i><i></i><i></i></div>
+<h2 id="specTitle">Choose a specialist</h2><p class="sub">Verified professionals with pet-first handling.</p><br>
+<div id="specialists"></div>
+<button class="btn" id="toDate" disabled onclick="show('s-datetime')">Continue →</button></section>
+
+<!-- DATETIME -->
+<section class="screen" id="s-datetime"><div class="status"><span>9:41</span><span>5G ▰▰▰</span></div>
+<button class="back" onclick="show('s-specialist')">←</button>
+<div class="progress"><i class="on"></i><i class="on"></i><i></i></div>
+<h2>Pick date & time 📅</h2><p class="sub">Slots update live — greyed times are already booked.</p>
+<label>Day</label><div class="days" id="days"></div>
+<label>Available times</label><div class="slots" id="slots"></div>
+<button class="btn" id="toReview" disabled onclick="review()">Review Booking →</button></section>
+
+<!-- REVIEW -->
+<section class="screen" id="s-review"><div class="status"><span>9:41</span><span>5G ▰▰▰</span></div>
+<button class="back" onclick="show('s-datetime')">←</button>
+<div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+<h2>Review & confirm ✅</h2><p class="sub">Free cancellation up to 4 hours before the appointment.</p><br>
+<div class="summary" id="summary"></div>
+<label>Payment</label><select id="pay"><option>Pay at studio</option><option>UPI</option><option>Card</option></select>
+<button class="btn" onclick="confirmBooking()">Confirm Booking 🎉</button></section>
+
+<!-- SUCCESS -->
+<section class="screen" id="s-success"><div class="status"><span>9:41</span><span>5G ▰▰▰</span></div>
+<div class="bigCheck">✓</div><h2 style="text-align:center">Bruno is booked! 🐶</h2>
+<p class="sub" style="text-align:center" id="successText"></p>
+<button class="btn" onclick="show('s-bookings')">View My Bookings</button>
+<button class="ghost" onclick="show('s-home')">Back to Home</button></section>
+
+<!-- BOOKINGS -->
+<section class="screen" id="s-bookings"><div class="status"><span>9:41</span><span>5G ▰▰▰</span></div>
+<h2>My Bookings 📋</h2><p class="sub">Upcoming appointments for Bruno.</p><br>
+<div id="bookingList"><div class="card"><p class="meta">No bookings yet. Book a service from Home 🐾</p></div></div>
+<button class="btn" onclick="show('s-home')">Book Another Service</button></section>
+
+<nav class="tabbar" id="tabs" style="display:none">
+<button class="on" onclick="tab(this,'s-home')">🏠<small>Home</small></button>
+<button onclick="tab(this,'s-bookings')">📋<small>Bookings</small></button>
+<button onclick="toast('Bruno profile — demo')">🐕<small>Bruno</small></button>
+<button onclick="toast('Profile — demo')">👤<small>Profile</small></button></nav>
+<div class="toast" id="toast"></div>
+</div></div>
+
+<script>
+const SERVICES=[
+ {id:1,cat:'grooming',icon:'✂️',name:'Full Grooming',desc:'Bath, haircut, nails & ear cleaning · 90 min',price:999},
+ {id:2,cat:'spa',icon:'🛁',name:'Spa Bath & De-shed',desc:'Oatmeal bath, blow-dry, de-shedding · 60 min',price:699},
+ {id:3,cat:'vet',icon:'🩺',name:'Vet Consultation',desc:'General check-up & vaccination review · 30 min',price:499},
+ {id:4,cat:'grooming',icon:'🐩',name:'Puppy First Groom',desc:'Gentle intro groom for puppies · 45 min',price:599},
+ {id:5,cat:'vet',icon:'💉',name:'Vaccination Visit',desc:'Due vaccines + health record update · 20 min',price:799},
+ {id:6,cat:'spa',icon:'🦷',name:'Dental Cleaning',desc:'Teeth scaling & breath care · 40 min',price:1199}];
+const PEOPLE={
+ grooming:[{icon:'👩‍🎨',name:'Meera K.',meta:'Senior Groomer · 6 yrs · ⭐ 4.9 (812)',tag:'Gentle with anxious pets'},
+           {icon:'👨‍🎨',name:'Arun V.',meta:'Groomer · 4 yrs · ⭐ 4.8 (540)',tag:'Large-breed specialist'}],
+ spa:[{icon:'👩‍🎨',name:'Meera K.',meta:'Senior Groomer · 6 yrs · ⭐ 4.9 (812)',tag:'Skin & coat expert'},
+      {icon:'🧑‍🎨',name:'Divya S.',meta:'Spa Specialist · 3 yrs · ⭐ 4.8 (390)',tag:'Sensitive-skin care'}],
+ vet:[{icon:'👩‍⚕️',name:'Dr. Kavitha R.',meta:'BVSc · 9 yrs · ⭐ 4.9 (1,204)',tag:'Dogs & cats'},
+      {icon:'👨‍⚕️',name:'Dr. Imran S.',meta:'BVSc, MVSc · 7 yrs · ⭐ 4.8 (860)',tag:'Senior pet care'}]};
+let sel={service:null,person:null,day:null,time:null},bookings=[];
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));$(id).classList.add('show');$(id).scrollTop=0;
+ $('tabs').style.display=['s-home','s-bookings'].includes(id)?'flex':'none';}
+function tab(btn,id){document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');show(id)}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+function sendOtp(){const p=$('phoneIn').value.trim();const ok=/^[6-9]\d{9}$/.test(p);
+ $('e-phone').style.display=ok?'none':'block';if(!ok)return;
+ $('otpHint').textContent='Code sent to +91 '+p+' (demo OTP: 1234)';show('s-otp');document.querySelector('.otp input').focus()}
+document.querySelectorAll('.otp input').forEach((inp,i,all)=>inp.addEventListener('input',()=>{if(inp.value&&i<3)all[i+1].focus()}));
+function verify(){const code=[...document.querySelectorAll('.otp input')].map(i=>i.value).join('');
+ if(code!=='1234'){$('e-otp').style.display='block';return}$('e-otp').style.display='none';show('s-home');toast('Welcome to PawCare 🐾')}
+function renderServices(cat='all'){$('services').innerHTML=SERVICES.filter(s=>cat==='all'||s.cat===cat).map(s=>
+ `<div class="card" onclick="chooseService(${s.id})"><div class="row"><div class="thumb">${s.icon}</div>
+ <div><b>${s.name}</b><p class="meta">${s.desc}</p></div><div class="price">₹${s.price}</div></div></div>`).join('')}
+function filterCat(btn,cat){document.querySelectorAll('#catChips .chip').forEach(c=>c.classList.remove('on'));btn.classList.add('on');renderServices(cat)}
+function chooseService(id){sel.service=SERVICES.find(s=>s.id===id);sel.person=null;$('toDate').disabled=true;
+ $('specTitle').textContent=sel.service.name+' — who for Bruno?';
+ $('specialists').innerHTML=PEOPLE[sel.service.cat].map((p,i)=>
+ `<div class="card" onclick="choosePerson(this,${i})"><div class="row"><div class="thumb">${p.icon}</div>
+ <div><b>${p.name}</b><p class="meta">${p.meta}</p><span class="tag">${p.tag}</span></div></div></div>`).join('');
+ show('s-specialist')}
+function choosePerson(el,i){document.querySelectorAll('#specialists .card').forEach(c=>c.classList.remove('sel'));
+ el.classList.add('sel');sel.person=PEOPLE[sel.service.cat][i];$('toDate').disabled=false}
+const DAYS=[['Today','28 Dec'],['Tomorrow','29 Dec'],['Wed','30 Dec'],['Thu','31 Dec']];
+const TIMES=['9:00 AM','10:30 AM','12:00 PM','2:00 PM','3:30 PM','5:00 PM','6:30 PM','7:30 PM','8:00 PM'];
+$('days').innerHTML=DAYS.map((d,i)=>`<button class="day" onclick="chooseDay(this,${i})"><small>${d[0]}</small>${d[1]}</button>`).join('');
+function chooseDay(el,i){document.querySelectorAll('.day').forEach(d=>d.classList.remove('on'));el.classList.add('on');
+ sel.day=DAYS[i].join(' · ');sel.time=null;$('toReview').disabled=true;
+ $('slots').innerHTML=TIMES.map((t,j)=>`<button class="slot" ${((i+j)%4===2)?'disabled':''} onclick="chooseTime(this,'${t}')">${t}</button>`).join('')}
+function chooseTime(el,t){document.querySelectorAll('.slot').forEach(s=>s.classList.remove('on'));el.classList.add('on');sel.time=t;$('toReview').disabled=false}
+function review(){$('summary').innerHTML=
+ `🐾 Pet <b>Bruno (Golden Retriever)</b><br>${sel.service.icon} Service <b>${sel.service.name}</b><br>
+ 👤 Specialist <b>${sel.person.name}</b><br>📅 When <b>${sel.day}, ${sel.time}</b><br>
+ 📍 Studio <b>PawCare, Anna Nagar</b><div class="total">Total <b>₹${sel.service.price}</b></div>`;show('s-review')}
+function confirmBooking(){bookings.unshift({...sel,pay:$('pay').value});
+ $('successText').innerHTML=`<b>${sel.service.name}</b> with <b>${sel.person.name}</b><br>${sel.day} at ${sel.time}<br>Reminder will be sent 2 hours before.`;
+ $('bookingList').innerHTML=bookings.map(b=>`<div class="card"><div class="row"><div class="thumb">${b.service.icon}</div>
+ <div><b>${b.service.name}</b><p class="meta">${b.person.name} · ${b.day}, ${b.time}</p><span class="tag">Confirmed · ${b.pay}</span></div>
+ <div class="price">₹${b.service.price}</div></div></div>`).join('');
+ show('s-success')}
+renderServices();
+</script></body></html>
